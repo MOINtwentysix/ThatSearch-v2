@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), "Inter", sans-serif;
+  --font-mono: var(--font-source-code-pro), "Source Code Pro", monospace;
+
+  --color-primary: #000000;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #1B1B1E;
+  --color-surface-lowest: #FFFFFF;
+  --color-surface-low: #F7F3F2;
+  --color-surface-container: #F1EDED;
+  --color-on-surface: #1C1B1C;
+  --color-on-surface-variant: #47464B;
+  --color-outline: #77767B;
+  --color-outline-variant: #C8C5CB;
+}
+
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+}
