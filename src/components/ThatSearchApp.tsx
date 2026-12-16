@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, FileText, Lock, Sparkles, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FileText, Lock, Sparkles, X } from "lucide-react";
 import { TopNav } from "@/components/TopNav";
 import { SearchBar } from "@/components/SearchBar";
 import type { OAuthUser } from "@/lib/oauth";
@@ -195,6 +195,17 @@ export function ThatSearchApp({ initialUser, authError }: ThatSearchAppProps) {
             <div className="w-full max-w-[640px] flex flex-col items-center gap-6">
               {/* Brand Wordmark + superscript v2 pill */}
               <div className="flex flex-col items-center gap-1">
+                {mode === "code" && (
+                  <a
+                    href="https://moin26.dev/apps/thatcoding/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mb-2 inline-flex items-center justify-center gap-1 rounded-full border border-outline-variant bg-surface-lowest text-on-surface-variant px-4 py-1 text-[12px] leading-4 font-medium tracking-[0.1px] hover:bg-surface-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-120 ease-out"
+                  >
+                    <span>Coding is better with ThatCode</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  </a>
+                )}
                 <div className="inline-flex items-start gap-1">
                   <h1 className="text-[48px] leading-[56px] font-semibold tracking-[-1.2px] text-on-surface">
                     ThatSearch
