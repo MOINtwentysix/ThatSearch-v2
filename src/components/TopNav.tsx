@@ -10,6 +10,8 @@ interface TopNavProps {
   onModeChange: (mode: SearchMode) => void;
   showHomeLink?: boolean;
   onResetHome?: () => void;
+  user: OAuthUser | null;
+  onLogout: () => Promise<void>;
 }
 
 export function TopNav({
@@ -17,25 +19,11 @@ export function TopNav({
   onModeChange,
   showHomeLink = false,
   onResetHome,
+  user,
+  onLogout,
 }: TopNavProps) {
-  const [user, setUser] = useState<OAuthUser | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    fetch("/api/auth/me")
-      .then((res) => (res.ok ? res.json() : { user: null }))
-      .then((data: { user?: OAuthUser | null }) => {
-        if (active) setUser(data.user ?? null);
-      })
-      .catch(() => {
-        if (active) setUser(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -64,8 +52,7 @@ export function TopNav({
 
   const handleLogout = async () => {
     setMenuOpen(false);
-    await fetch("/api/auth/logout", { method: "POST" });
-    setUser(null);
+    await onLogout();
   };
 
   const initials = (user?.name || user?.email || "U")

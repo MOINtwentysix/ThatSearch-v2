@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { SearchMode, SearchResponse, SearchSource } from "@/lib/types";
+import { SESSION_COOKIE_NAME, verifySession } from "@/lib/oauth";
 
 interface TavilyApiResult {
   title?: string;
@@ -47,6 +48,15 @@ function buildFollowUps(query: string, mode: SearchMode): string[] {
 }
 
 export async function POST(request: NextRequest) {
+  const sessionToken = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+  const user = verifySession(sessionToken);
+  if (!user) {
+    return NextResponse.json(
+      { error: "Authentication required. Please sign in to search." },
+      { status: 401 }
+    );
+  }
+
   const apiKey = process.env.TAVILY_API_KEY;
   if (!apiKey || apiKey === "tvly-your-api-key-here") {
     return NextResponse.json(

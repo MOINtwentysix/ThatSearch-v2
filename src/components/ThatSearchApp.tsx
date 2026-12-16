@@ -1,16 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FileText, Sparkles } from "lucide-react";
+import { ArrowRight, FileText, Lock, Sparkles, X } from "lucide-react";
 import { TopNav } from "@/components/TopNav";
 import { SearchBar } from "@/components/SearchBar";
+import type { OAuthUser } from "@/lib/oauth";
 import {
   MODE_CONFIGS,
   type SearchMode,
   type SearchResponse,
 } from "@/lib/types";
 
-export function ThatSearchApp() {
+interface ThatSearchAppProps {
+  initialUser: OAuthUser | null;
+  authError?: string;
+}
+
+export function ThatSearchApp({ initialUser, authError }: ThatSearchAppProps) {
+  const [user, setUser] = useState<OAuthUser | null>(initialUser);
+  const [showLoginModal, setShowLoginModal] = useState(Boolean(authError));
   const [mode, setMode] = useState<SearchMode>("search");
   const [query, setQuery] = useState("");
   const [followUpQuery, setFollowUpQuery] = useState("");
@@ -50,6 +58,11 @@ export function ThatSearchApp() {
   const executeSearch = async (searchQuery: string, searchMode: SearchMode = mode) => {
     const trimmed = searchQuery.trim();
     if (!trimmed) return;
+
+    if (!user) {
+      setShowLoginModal(true);
+      return;
+    }
 
     setActiveQuery(trimmed);
     setIsLoading(true);
@@ -94,6 +107,12 @@ export function ThatSearchApp() {
     setFollowUpQuery("");
   };
 
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    setUser(null);
+    handleResetHome();
+  };
+
   const answerParagraphs = (result?.answer ?? "")
     .split(/\n+/)
     .map((p) => p.trim())
@@ -106,7 +125,68 @@ export function ThatSearchApp() {
         onModeChange={handleModeChange}
         showHomeLink={isResultsView}
         onResetHome={handleResetHome}
+        user={user}
+        onLogout={handleLogout}
       />
+
+      {/* Guest Login Required Popup (shown on submit) */}
+      {!user && showLoginModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="login-modal-title"
+          onClick={() => setShowLoginModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 backdrop-blur-[2px] px-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-[400px] rounded-3xl border border-outline-variant bg-surface-lowest p-7 shadow-[0_12px_40px_-8px_rgba(0,0,0,0.12)] flex flex-col items-center text-center gap-4"
+          >
+            <button
+              type="button"
+              onClick={() => setShowLoginModal(false)}
+              aria-label="Schließen"
+              className="absolute right-4 top-4 inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:bg-surface-low hover:text-on-surface transition-colors duration-120 ease-out cursor-pointer"
+            >
+              <X className="w-4 h-4" strokeWidth={1.75} />
+            </button>
+
+            <div className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-outline-variant bg-surface-low text-on-surface">
+              <Lock className="w-5 h-5" strokeWidth={1.75} />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <h2
+                id="login-modal-title"
+                className="text-[20px] leading-7 font-semibold tracking-[-0.3px] text-on-surface"
+              >
+                Anmeldung erforderlich
+              </h2>
+              <p className="text-[14px] leading-5 text-on-surface-variant text-pretty">
+                Du bist aktuell als Gast unterwegs. Bitte melde dich mit deinem
+                M26 Account an, um ThatSearch v2 zu nutzen.
+              </p>
+            </div>
+
+            {authError && (
+              <div
+                role="alert"
+                className="w-full rounded-xl border border-outline-variant bg-surface-low px-3.5 py-2.5 text-[12px] leading-4 text-on-surface"
+              >
+                Anmeldung fehlgeschlagen ({authError}). Bitte erneut versuchen.
+              </div>
+            )}
+
+            <a
+              href="/api/auth/login"
+              className="mt-1 w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-5 py-2.5 text-[14px] leading-5 font-medium hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-120 ease-out"
+            >
+              <span>Mit M26 Account anmelden</span>
+              <ArrowRight className="w-4 h-4" strokeWidth={2} />
+            </a>
+          </div>
+        </div>
+      )}
 
       {!isResultsView ? (
         <>
