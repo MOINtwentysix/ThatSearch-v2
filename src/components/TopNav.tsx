@@ -82,7 +82,7 @@ export function TopNav({
         )}
       </div>
 
-      {/* Center: Floating Segmented Mode Switcher + Sponsored Badge */}
+      {/* Center: Floating Segmented Mode Switcher + Attribution Badge */}
       <nav
         aria-label="Search mode navigation"
         className="justify-self-center flex flex-col items-center gap-2"
@@ -121,7 +121,7 @@ export function TopNav({
           rel="noopener noreferrer"
           className="inline-flex items-center justify-center gap-1 rounded-full border border-outline-variant bg-surface-lowest text-on-surface-variant px-4 py-1 text-[12px] leading-4 font-medium tracking-[0.1px] hover:bg-surface-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-120 ease-out"
         >
-          Sponsored by Tavily ↗
+          Powered by Tavily ↗
         </a>
       </nav>
 
